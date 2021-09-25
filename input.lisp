@@ -338,7 +338,7 @@ passed the substring to complete on and is expected to return a list
 of matches. If require-match argument is non-nil then the input must
 match with an element of the completions."
   (check-type completions (or list function symbol))
-  
+
   (let ((line (read-one-line screen prompt
                              :completions completions
                              :initial-input initial-input
@@ -607,8 +607,11 @@ second and neither excedes the bounds of the input string."
 position. @var{input} must be of type @var{input-line}. Input
 functions are passed this structure as their first argument."
   (vector-push-extend #\_ (input-line-string input))
-  (replace (input-line-string input) (input-line-string input)
-           :start2 (input-line-position input) :start1 (1+ (input-line-position input)))
+  (let ((temp-string (make-input-string (input-line-string input)))
+        (dest-start (1+ (input-line-position input))))
+    (replace temp-string (input-line-string input)
+             :start2 (input-line-position input) :start1 dest-start)
+    (replace (input-line-string input) temp-string :start1 dest-start :start2 dest-start))
   (setf (char (input-line-string input) (input-line-position input)) char)
   (incf (input-line-position input)))
 
